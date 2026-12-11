@@ -7,14 +7,6 @@ description: "Fan out N parallel workers, drain them, and return one report. Use
 
 On Codex, read the [platform mapping](../poteto-mode/references/codex-tools.md), including its per-skill notes, before following this skill.
 
-On GitHub Copilot, read the [platform mapping](../poteto-mode/references/copilot-tools.md), including its per-skill notes, before following this skill.
-
-On Muse, read the [platform mapping](../poteto-mode/references/muse-tools.md), including its per-skill notes, before following this skill.
-
-On Antigravity, read the [platform mapping](../poteto-mode/references/agy-tools.md), including its per-skill notes, before following this skill.
-
-On Vibe, read the [platform mapping](../poteto-mode/references/vibe-tools.md), including its per-skill notes, before following this skill.
-
 ## Start
 
 Open a todolist with one entry per phase before launching anything.
@@ -51,7 +43,7 @@ Return one consolidated in-chat report with a result table, issue one-liners, ga
 
 ## Models
 
-Role defaults, stamped from `plugins/pstack/models.json` (edit there, rerun `tools/generate.mjs`). A matching role line in the `pstack-models.md` override sheet overrides each at runtime; `/setup-pstack` writes it and lists its path per runtime.
+A matching role line in the `pstack-models.md` override sheet overrides each at runtime; `/setup-pstack` writes it and lists its path per runtime.
 
 - swarm workers: `opus`
 

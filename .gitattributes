@@ -1,2 +1,2 @@
-# Keep generator anchors and executable scripts identical on every platform.
+# Keep prompts and scripts on LF across platforms.
 * text=auto eol=lf

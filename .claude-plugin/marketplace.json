@@ -1,16 +1,13 @@
 {
-  "name": "pstack-claude",
+  "name": "dstack",
   "owner": {
-    "name": "Michael Denyer",
-    "url": "https://github.com/michael-denyer"
+    "name": "dstack contributors"
   },
-  "description": "Claude Code port of poteto's pstack. Rigorous agent workflows with Cursor primitives translated to Claude Code equivalents.",
+  "description": "Skills and agents for the poteto-mode workflow, adapted from pstack.",
   "plugins": [
     {
-      "name": "pstack",
-      "source": "./plugins/pstack",
-      "description": "If you want to go fast, go deep first. pstack helps you write less, but higher quality code. rigorous agent workflows you can parallelize with confidence. Original pstack by Lauren Tan (poteto).",
-      "version": "0.9.185"
+      "name": "dstack",
+      "source": "./plugins/pstack"
     }
   ]
 }

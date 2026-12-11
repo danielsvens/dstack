@@ -1,6 +1,6 @@
 # Codex tool mapping for pstack
 
-pstack skills are written in Claude Code tool language (the `Skill` tool, the `Agent` tool, `AskUserQuestion`, Claude model names). On Codex the skills are the same files; only the tool names resolve differently. Read this when a pstack skill names a Claude tool, a driver or bundled skill, or a Claude model. This file is Codex-specific. Gemini CLI, opencode, Prime Agent, and other runtimes must use their own concrete tools, model names, and configuration paths.
+pstack skills are written in Claude Code tool language (the `Skill` tool, the `Agent` tool, `AskUserQuestion`, Claude model names). On Codex the skills are the same files; only the tool names resolve differently. Read this when a pstack skill names a Claude tool, a driver or bundled skill, or a Claude model.
 
 When a prompt asks for unattended work, as the [overnight recipe](../../poteto-help/references/recipes.md#away-and-back) does, apply step 2 of [Autonomous run](../playbooks/autonomous-run.md) whichever playbook or skill runs it, whether or not the prompt still contains `/loop`. When you hand such a prompt to the user, say which of the Codex clients in [Wake-up verdicts](#wake-up-verdicts) can wake it after the turn ends, or that none can.
 
@@ -41,9 +41,9 @@ A thread-limit error from `spawn_agent` is a capacity error, so changing the mod
 
 ## Subagent policy
 
-poteto-mode's Subagents section sets Claude-specific defaults (`subagent_type: "pstack:poteto-agent"`, `run_in_background: true`). On Codex:
+poteto-mode's Subagents section sets Claude-specific defaults (`subagent_type: "dstack:poteto-agent"`, `run_in_background: true`). On Codex:
 
-- There is no `poteto-agent` subagent type. Route an ad-hoc subagent through poteto-mode's style by dispatching a `spawn_agent` whose instructions tell it to read the `poteto-mode` skill in full first.
+- Dispatch through `spawn_agent`. In the brief, give a poteto worker the absolute paths to the plugin's Poteto Agent definition and the poteto-mode skill, and ask it to read both before working. Find the agent definitions in the plugin root's agents directory.
 - When the exposed spawn schema accepts a role, map Claude's `general-purpose` to `agent_type: "default"`, or use `explorer` for exploration when available. Omit the role field when the schema has none, and on a full-history fork (`fork_context: true`), which inherits the parent's role and rejects a new one. Instruct exploration agents to leave files unchanged on either interface. A read-oriented role does not enforce read-only permissions, so it does not give a skill's `readonly: true`. If the job requires enforced read-only access, use a Codex session with a read-only sandbox or report that the current host cannot provide that guarantee.
 - For blind candidates or reviewers who should see only the brief, use `fork_context: false` on the older spawn interface or `fork_turns: "none"` where available. Check the exposed tool schema before dispatching.
 - `spawn_agent` calls already run concurrently with your turn, so `run_in_background: true` has no separate flag. Issue the dispatch and continue.
@@ -52,7 +52,7 @@ poteto-mode's Subagents section sets Claude-specific defaults (`subagent_type: "
 - The helper finds the current log through `threads.rollout_path` in `$CODEX_HOME/state_*.sqlite`, or a single `-<thread-id>.jsonl` log when no indexed path is available and no replacement exists; anything else makes effort unavailable.
 - Apply poteto-mode's task adjustment to that starting level, or to the explicit role/default effort, then pass the final level as `reasoning_effort` on `spawn_agent`, including when a model is selected explicitly. An omitted effort can use a configured subagent effort or, when a model is selected, that model's default instead of the parent's level.
 - Do not guess the session's effort from the model, a config default, or a previous turn. If the helper cannot identify the active turn's effort, ask for an explicit role or `default effort` level before dispatching. Do not substitute an omitted `reasoning_effort` for the missing starting level. Automatic `session` resolution depends on the host exposing the current thread's runtime log; it is not available on every Codex host.
-- There is no `comment-sicko` subagent type either. The **no-comments** skill spawns it on Claude Code; on Codex dispatch a `spawn_agent` whose instructions tell it to read `poteto-mode/references/agents/comment-sicko.md` in full first.
+- The **no-comments** skill uses Comment Sicko. On Codex, give the delegate the absolute path to the plugin's Comment Sicko agent definition and ask it to read it before reviewing.
 - There are no `thermo-nuclear-review-subagent` or `thermo-nuclear-code-quality-review-subagent` types. The **thermos** skill spawns both on Claude Code; on Codex dispatch two `spawn_agent` calls whose instructions tell each to read the `thermo-nuclear-review` or `thermo-nuclear-code-quality-review` skill in full first and review only the diff and file contents in its prompt.
 - Codex `spawn_agent` has no Claude `isolation: "worktree"` argument. For each writer, create a separate worktree from the intended base (use `git worktree add -b <delegate-branch> <path> <base-sha>`), verify the worktree's HEAD, and include its absolute path in the brief. Direct the delegate to use that directory for its edits and commands. Separate branches in one checkout still share the files and index.
 - Keep the rest of the policy unchanged. Pass file pointers not inlined context, give each writing worker its own worktree or exclusive output directory, review every subagent's diff yourself.
@@ -68,11 +68,9 @@ Skills name Claude defaults (a single-role default for code/prose/judgment, a wo
 
 `/setup-pstack` writes the configured model list. On Codex, set it to your Codex model slugs.
 
-## Session routing hook
+## Invoke the workflow
 
-The native pstack plugin bundles the same `SessionStart` routing instruction as the Claude Code plugin, through `session-start.sh` on macOS and Linux and `session-start.ps1` on Windows. Codex runs the hook on startup, resume, clear, compact, and fork after the user trusts the hook through `/hooks`. The hook reads `session hook` from the Codex sheet, at the path in [setup-pstack's runtime table](../../setup-pstack/references/runtimes.md); `session hook: off` disables injection.
-
-A skills-only installation does not include plugin hooks. Request `poteto-mode` explicitly or add a standing instruction to `AGENTS.md` in that case.
+Invoke `poteto-mode` explicitly or add an instruction in the project's `AGENTS.md` to use it for the tasks you choose.
 
 ## Driver and bundled skills pstack references
 
@@ -87,7 +85,7 @@ The [driver policy](../SKILL.md#non-negotiables) selects the app driver. For ski
 
 ### Wake-up verdicts
 
-Stamped from `tools/harnesses/codex.mjs` (edit there, rerun `tools/generate.mjs`). Unknown or unverified client modes count as unable to wake themselves after the turn ends; run active-turn work only.
+Unknown or unverified client modes count as unable to wake themselves after the turn ends; run active-turn work only.
 
 | Client / session | Wake-up verdict | Conditions and evidence |
 | --- | --- | --- |
@@ -103,7 +101,7 @@ Affected skill entry points point here. Most skills need only the tables above. 
 | Skill | On Codex |
 |-------|----------|
 | `interrogate` | The `subagent_type`/`model` dispatch fields map to `spawn_agent`; substitute your configured Codex models and keep the adversary panel model-diverse. |
-| `setup-pstack` | The skill's [Other runtimes](../../setup-pstack/references/runtimes.md) table names the Codex sheet path and how it loads; the slugs are your Codex models (see Model names above). The role rows are identical. |
+| `setup-pstack` | Use the [setup skill](../../setup-pstack/SKILL.md) with the model names available in this session. |
 | `no-comments` | There is no `comment-sicko` subagent type; see Subagent policy above. |
 | `no-prose` | Read `principle-encode-lessons-in-structure` through the principle-leaf row in Tool actions. |
 | `thermos` | There are no thermo-nuclear subagent types; see Subagent policy above. |

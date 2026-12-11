@@ -19,8 +19,6 @@ interface WorkflowRun {
   readonly link: string;
 }
 
-// The fields that decide where a run sorts. replay/record.ts builds one from
-// raw gh output, so the run histories it prints as evidence use compareRuns.
 export type RunOrderKey = Pick<
   WorkflowRun,
   | "id"

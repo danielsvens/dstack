@@ -74,8 +74,6 @@ export interface ReviewComment {
 export interface ReviewThread {
   readonly id: string;
   readonly firstComment: ReviewComment | null;
-  readonly isBugbot: boolean;
-  readonly bugbotReviewPasses: number;
 }
 interface CheckDetails {
   readonly name: string;
@@ -459,9 +457,7 @@ export type RollupPage =
       readonly endCursor: string | null;
     }
   | { readonly kind: "no-rollup" };
-export interface RawReviewThread {
-  readonly id: string;
-  readonly firstComment: ReviewComment | null;
+export interface RawReviewThread extends ReviewThread {
   readonly resolved: boolean;
 }
 export interface ReviewThreadPage {
