@@ -24,6 +24,7 @@ The remaining triggers live only here:
 - A fork you could settle by running something → prototype it per `playbooks/prototype.md` instead of asking.
 - Code → name the data shape first. Across a function boundary → **architect**. Fan-out → **swarm**. Bakeoff → **arena**. Contested design → **interrogate**. For Bug fix only, check the [focused-fix exception](playbooks/bug-fix.md#focused-fix-exception) before **architect**.
 - Prose, your reply included → **unslop**. Docs, PR descriptions, commit messages → **technical-writing**, on top of **unslop**.
+- Use Conventional Commits for every commit you create. Write `type: subject` or `type(scope): subject`, such as `fix: preserve name casing` or `feat(cli): add JSON output`. Mark a breaking change with `!` before the colon or a `BREAKING CHANGE:` footer.
 - Before commit → `/deslop`. Before review → **no-comments**.
 - Shipping UI / IDE / CLI → the driver skill. `run` ships with Claude Code and the model can invoke it for CLIs, TUIs, servers, and browser or Electron apps. The bundled `verify` runs only when the user types `/verify`, so for UIs use the project `verify` skill at `.claude/skills/verify/` (generate it with `/create-verification-skill`) and fall back to `run` when the repo has none.
 - A number you measured → **benchmark-checklist**.
